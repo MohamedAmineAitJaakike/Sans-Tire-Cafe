@@ -1,0 +1,226 @@
+/* ============================================
+   CURSEUR PERSONNALISÉ - VERSION CORRIGÉE
+   ============================================ */
+
+/* Cacher le curseur par défaut */
+html.has-custom-cursor,
+html.has-custom-cursor body,
+html.has-custom-cursor a,
+html.has-custom-cursor button,
+html.has-custom-cursor input,
+html.has-custom-cursor textarea,
+html.has-custom-cursor select,
+html.has-custom-cursor label,
+html.has-custom-cursor [role="button"],
+html.has-custom-cursor .btn,
+html.has-custom-cursor .nav-link,
+html.has-custom-cursor .gallery-item,
+html.has-custom-cursor .menu-card,
+html.has-custom-cursor .brunch-card,
+html.has-custom-cursor .social-link,
+html.has-custom-cursor .filter-btn,
+html.has-custom-cursor .lang-btn,
+html.has-custom-cursor .burger {
+    cursor: none !important;
+}
+
+/* Container du curseur */
+#custom-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2147483647;
+    display: none;
+}
+
+#custom-cursor.active {
+    display: block;
+}
+
+/* ===================================================
+   ÉTAT PAR DÉFAUT (Fond clair = point NOIR)
+   =================================================== */
+
+#cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    background-color: #1a1a1a; /* NOIR sur fond clair */
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2147483647;
+    transform: translate(-50%, -50%);
+    transition: 
+        width 0.2s ease,
+        height 0.2s ease,
+        background-color 0.2s ease,
+        box-shadow 0.2s ease,
+        border 0.2s ease;
+    box-shadow: 0 0 10px rgba(26, 26, 26, 0.3);
+}
+
+#cursor-circle {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 45px;
+    height: 45px;
+    border: 2px solid #1a1a1a; /* NOIR sur fond clair */
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2147483646;
+    transform: translate(-50%, -50%);
+    transition: 
+        width 0.25s ease,
+        height 0.25s ease,
+        border-color 0.25s ease,
+        border-width 0.25s ease,
+        border-style 0.25s ease,
+        background-color 0.25s ease,
+        opacity 0.25s ease;
+    opacity: 0.5;
+    background-color: transparent;
+}
+
+/* ===================================================
+   ÉTAT HOVER SUR FOND CLAIR (point reste NOIR)
+   =================================================== */
+
+#custom-cursor.is-hovering #cursor-dot {
+    width: 12px;
+    height: 12px;
+    background-color: #1a1a1a; /* Reste NOIR */
+    box-shadow: 0 0 20px rgba(26, 26, 26, 0.4);
+}
+
+#custom-cursor.is-hovering #cursor-circle {
+    width: 55px;
+    height: 55px;
+    border-style: dashed;
+    border-width: 2px;
+    border-color: #1a1a1a;
+    opacity: 0.8;
+    background-color: rgba(26, 26, 26, 0.03);
+}
+
+/* ===================================================
+   ÉTAT CLICK SUR FOND CLAIR
+   =================================================== */
+
+#custom-cursor.is-clicking #cursor-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #1a1a1a;
+}
+
+#custom-cursor.is-clicking #cursor-circle {
+    width: 35px;
+    height: 35px;
+    border-width: 3px;
+    border-style: solid;
+    opacity: 1;
+}
+
+/* ===================================================
+   ÉTAT FOND SOMBRE (point BLANC)
+   =================================================== */
+
+#custom-cursor.on-dark #cursor-dot {
+    background-color: #ffffff; /* BLANC sur fond sombre */
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+}
+
+#custom-cursor.on-dark #cursor-circle {
+    border-color: #ffffff; /* BLANC sur fond sombre */
+}
+
+/* ===================================================
+   ÉTAT HOVER SUR FOND SOMBRE (point reste BLANC)
+   =================================================== */
+
+#custom-cursor.on-dark.is-hovering #cursor-dot {
+    width: 12px;
+    height: 12px;
+    background-color: #ffffff; /* Reste BLANC */
+    box-shadow: 0 0 25px rgba(255, 255, 255, 0.6);
+}
+
+#custom-cursor.on-dark.is-hovering #cursor-circle {
+    width: 55px;
+    height: 55px;
+    border-style: dashed;
+    border-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* ===================================================
+   ÉTAT CLICK SUR FOND SOMBRE
+   =================================================== */
+
+#custom-cursor.on-dark.is-clicking #cursor-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #ffffff;
+}
+
+#custom-cursor.on-dark.is-clicking #cursor-circle {
+    width: 35px;
+    height: 35px;
+    border-width: 3px;
+    border-style: solid;
+    border-color: #ffffff;
+}
+
+/* ===================================================
+   CACHÉ (souris hors fenêtre)
+   =================================================== */
+
+#custom-cursor.is-hidden #cursor-dot,
+#custom-cursor.is-hidden #cursor-circle {
+    opacity: 0 !important;
+    transition: opacity 0.15s ease;
+}
+
+/* ===================================================
+   ANIMATION PULSE
+   =================================================== */
+
+@keyframes cursorPulse {
+    0%, 100% { 
+        opacity: 0.5; 
+        transform: translate(-50%, -50%) scale(1);
+    }
+    50% { 
+        opacity: 0.65; 
+        transform: translate(-50%, -50%) scale(1.03);
+    }
+}
+
+#cursor-circle {
+    animation: cursorPulse 2.5s ease-in-out infinite;
+}
+
+#custom-cursor.is-hovering #cursor-circle,
+#custom-cursor.is-clicking #cursor-circle {
+    animation: none;
+}
+
+/* ===================================================
+   MOBILE : Désactiver
+   =================================================== */
+
+@media (max-width: 768px) {
+    #custom-cursor {
+        display: none !important;
+    }
+    
+    html.has-custom-cursor,
+    html.has-custom-cursor * {
+        cursor: auto !important;
+    }
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Curseur</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 200vh;
+        }
+        
+        .section {
+            padding: 100px 50px;
+            text-align: center;
+        }
+        
+        .light {
+            background: #fff;
+            color: #1a1a1a;
+        }
+        
+        .dark {
+            background: #1a1a1a;
+            color: #fff;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            margin: 10px;
+            border: 2px solid currentColor;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 18px;
+            color: inherit;
+        }
+        
+        h1 {
+            margin-bottom: 30px;
+        }
+        
+        /* ===== CURSEUR ===== */
+        @media (hover: hover) and (pointer: fine) {
+            html, body, a, button {
+                cursor: none !important;
+            }
+        }
+        
+        #custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999999;
+        }
+        
+        #cursor-dot {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background 0.2s;
+        }
+        
+        #cursor-circle {
+            position: fixed;
+            width: 45px;
+            height: 45px;
+            border: 2px solid #1a1a1a;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999998;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, border 0.3s;
+            opacity: 0.6;
+        }
+        
+        #custom-cursor.hover #cursor-dot {
+            width: 6px;
+            height: 6px;
+            background: #fff;
+        }
+        
+        #custom-cursor.hover #cursor-circle {
+            width: 60px;
+            height: 60px;
+            border-style: dashed;
+            background: rgba(26,26,26,0.1);
+        }
+        
+        #custom-cursor.on-dark #cursor-dot {
+            background: #fff;
+        }
+        
+        #custom-cursor.on-dark #cursor-circle {
+            border-color: #fff;
+        }
+        
+        @media (hover: none), (pointer: coarse) {
+            #custom-cursor { display: none !important; }
+            * { cursor: auto !important; }
+        }
+    </style>
+</head>
+<body>
+    <!-- CURSEUR -->
+    <div id="custom-cursor">
+        <div id="cursor-dot"></div>
+        <div id="cursor-circle"></div>
+    </div>
+    
+    <section class="section light">
+        <h1>Section Claire</h1>
+        <a href="#" class="btn">Bouton Test</a>
+        <a href="#" class="btn">Autre Bouton</a>
+    </section>
+    
+    <section class="section dark">
+        <h1>Section Sombre</h1>
+        <a href="#" class="btn">Bouton Test</a>
+        <a href="#" class="btn">Autre Bouton</a>
+    </section>
+    
+    <section class="section light">
+        <h1>Encore une Section Claire</h1>
+        <a href="#" class="btn">Bouton Test</a>
+    </section>
+    
+    <script>
+        (function() {
+            // Vérifier tactile
+            if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+                console.log('Tactile - curseur désactivé');
+                return;
+            }
+            
+            const cursor = document.getElementById('custom-cursor');
+            const dot = document.getElementById('cursor-dot');
+            const circle = document.getElementById('cursor-circle');
+            
+            if (!cursor || !dot || !circle) {
+                console.error('Éléments curseur non trouvés');
+                return;
+            }
+            
+            console.log('Curseur initialisé ✓');
+            
+            let mouseX = 0, mouseY = 0;
+            let circleX = 0, circleY = 0;
+            
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+            
+            document.addEventListener('mouseover', (e) => {
+                if (e.target.closest('a, button, .btn')) {
+                    cursor.classList.add('hover');
+                }
+            });
+            
+            document.addEventListener('mouseout', (e) => {
+                if (e.target.closest('a, button, .btn')) {
+                    cursor.classList.remove('hover');
+                }
+            });
+            
+            function checkDark() {
+                const darks = document.querySelectorAll('.dark');
+                let onDark = false;
+                darks.forEach(el => {
+                    const rect = el.getBoundingClientRect();
+                    if (mouseY >= rect.top && mouseY <= rect.bottom) {
+                        onDark = true;
+                    }
+                });
+                cursor.classList.toggle('on-dark', onDark);
+            }
+            
+            function animate() {
+                // Point suit instantanément
+                dot.style.left = mouseX + 'px';
+                dot.style.top = mouseY + 'px';
+                
+                // Cercle avec délai
+                circleX += (mouseX - circleX) * 0.15;
+                circleY += (mouseY - circleY) * 0.15;
+                circle.style.left = circleX + 'px';
+                circle.style.top = circleY + 'px';
+                
+                checkDark();
+                requestAnimationFrame(animate);
+            }
+            
+            animate();
+        })();
+    </script>
+</body>
+</html>

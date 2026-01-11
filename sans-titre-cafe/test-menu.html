@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Menu Burger</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 200vh;
+            padding-top: 80px;
+        }
+        
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: #fff;
+            border-bottom: 3px solid #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        /* Menu */
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+        
+        .nav-link {
+            text-decoration: none;
+            color: #1a1a1a;
+            font-size: 16px;
+        }
+        
+        /* Burger */
+        .burger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            padding: 10px;
+            background: none;
+            border: 2px solid #1a1a1a;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .burger-line {
+            width: 25px;
+            height: 3px;
+            background: #1a1a1a;
+            transition: all 0.3s;
+        }
+        
+        .burger.active .burger-line:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 6px);
+        }
+        .burger.active .burger-line:nth-child(2) {
+            opacity: 0;
+        }
+        .burger.active .burger-line:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -7px);
+        }
+        
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 998;
+        }
+        
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Mobile */
+        @media (max-width: 768px) {
+            .burger {
+                display: flex;
+            }
+            
+            .nav-menu {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                background: #fff;
+                transform: translateX(100%);
+                transition: transform 0.3s;
+                z-index: 999;
+            }
+            
+            .nav-menu.active {
+                transform: translateX(0);
+            }
+            
+            .nav-link {
+                font-size: 24px;
+            }
+        }
+        
+        /* Contenu */
+        .content {
+            padding: 50px;
+            text-align: center;
+        }
+        
+        h1 { margin-bottom: 20px; }
+        
+        #status {
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+    
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">SANS TITRE</div>
+        
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="#" class="nav-link">Accueil</a></li>
+            <li><a href="#" class="nav-link">Menu</a></li>
+            <li><a href="#" class="nav-link">Contact</a></li>
+        </ul>
+        
+        <button class="burger" id="burger">
+            <span class="burger-line"></span>
+            <span class="burger-line"></span>
+            <span class="burger-line"></span>
+        </button>
+    </nav>
+    
+    <!-- Contenu -->
+    <div class="content">
+        <h1>Test Menu Burger</h1>
+        <p>Réduisez la fenêtre à moins de 768px pour voir le burger.</p>
+        <p>Cliquez dessus pour ouvrir/fermer le menu.</p>
+        
+        <div id="status">
+            État du menu : <span id="menuState">Fermé</span>
+        </div>
+    </div>
+    
+    <script>
+        (function() {
+            var burger = document.getElementById('burger');
+            var navMenu = document.getElementById('navMenu');
+            var overlay = document.getElementById('overlay');
+            var menuState = document.getElementById('menuState');
+            
+            var isOpen = false;
+            
+            console.log('Elements:', { burger: !!burger, navMenu: !!navMenu, overlay: !!overlay });
+            
+            function toggleMenu() {
+                isOpen = !isOpen;
+                console.log('Toggle menu:', isOpen);
+                
+                if (isOpen) {
+                    burger.classList.add('active');
+                    navMenu.classList.add('active');
+                    overlay.classList.add('active');
+                    menuState.textContent = 'Ouvert ✓';
+                    menuState.style.color = 'green';
+                } else {
+                    burger.classList.remove('active');
+                    navMenu.classList.remove('active');
+                    overlay.classList.remove('active');
+                    menuState.textContent = 'Fermé';
+                    menuState.style.color = 'black';
+                }
+            }
+            
+            burger.addEventListener('click', function(e) {
+                e.preventDefault();
+                toggleMenu();
+            });
+            
+            overlay.addEventListener('click', function() {
+                if (isOpen) toggleMenu();
+            });
+            
+            console.log('✅ Test menu initialisé');
+        })();
+    </script>
+</body>
+</html>

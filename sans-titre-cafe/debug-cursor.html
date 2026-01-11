@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEBUG CURSEUR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: #f0f0f0;
+            font-family: Arial, sans-serif;
+            padding: 50px;
+        }
+        
+        h1 {
+            margin-bottom: 20px;
+        }
+        
+        #debug-info {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            border: 2px solid #333;
+        }
+        
+        #debug-info span {
+            display: block;
+        }
+        
+        .status-ok { color: green; }
+        .status-error { color: red; }
+        .status-warn { color: orange; }
+        
+        #mouse-position {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        
+        .test-area {
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #333;
+        }
+        
+        .test-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            margin: 10px;
+            background: #1a1a1a;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        /* ================================
+           CURSEUR - VERSION DEBUG
+           Couleurs VIVES pour être sûr de le voir
+        ================================ */
+        
+        /* NE PAS cacher le curseur par défaut pour le debug */
+        
+        #cursor-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2147483647; /* Maximum z-index possible */
+        }
+        
+        #my-cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background-color: red; /* ROUGE VIF pour debug */
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2147483647;
+            transform: translate(-50%, -50%);
+            /* Pas de transition pour le debug */
+        }
+        
+        #my-cursor-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 50px;
+            height: 50px;
+            border: 4px solid blue; /* BLEU VIF pour debug */
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2147483646;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- CURSEUR DEBUG -->
+    <div id="cursor-container">
+        <div id="my-cursor-dot"></div>
+        <div id="my-cursor-ring"></div>
+    </div>
+    
+    <h1>🔍 Debug du Curseur Personnalisé</h1>
+    
+    <div id="debug-info">
+        <span id="info-touch">Détection tactile : ...</span>
+        <span id="info-elements">Éléments DOM : ...</span>
+        <span id="info-js">JavaScript : ...</span>
+        <span id="info-animation">Animation : ...</span>
+        <span id="info-visibility">Visibilité : ...</span>
+    </div>
+    
+    <div id="mouse-position">
+        Mouse: X=0, Y=0
+    </div>
+    
+    <div class="test-area">
+        <h2>Zone de Test</h2>
+        <p>Déplacez votre souris ici. Vous devriez voir :</p>
+        <p>• Un POINT ROUGE qui suit la souris</p>
+        <p>• Un CERCLE BLEU qui suit avec un délai</p>
+        <br>
+        <button class="test-btn">Bouton Test 1</button>
+        <button class="test-btn">Bouton Test 2</button>
+    </div>
+    
+    <script>
+        // ================================
+        // FONCTIONS DE DEBUG
+        // ================================
+        
+        function setStatus(id, text, status) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = text;
+                el.className = 'status-' + status;
+            }
+        }
+        
+        // ================================
+        // 1. VÉRIFICATION TACTILE
+        // ================================
+        
+        const hasTouch = ('ontouchstart' in window);
+        const maxTouchPoints = navigator.maxTouchPoints || 0;
+        const msMaxTouchPoints = navigator.msMaxTouchPoints || 0;
+        
+        const isTouchDevice = hasTouch || maxTouchPoints > 0 || msMaxTouchPoints > 0;
+        
+        setStatus('info-touch', 
+            `Détection tactile : ontouchstart=${hasTouch}, maxTouchPoints=${maxTouchPoints}, msMaxTouchPoints=${msMaxTouchPoints} → ${isTouchDevice ? '⚠️ TACTILE DÉTECTÉ' : '✅ PAS TACTILE'}`,
+            isTouchDevice ? 'warn' : 'ok'
+        );
+        
+        console.log('🔍 Touch detection:', {
+            ontouchstart: hasTouch,
+            maxTouchPoints: maxTouchPoints,
+            msMaxTouchPoints: msMaxTouchPoints,
+            isTouchDevice: isTouchDevice
+        });
+        
+        // ================================
+        // 2. VÉRIFICATION DES ÉLÉMENTS DOM
+        // ================================
+        
+        const container = document.getElementById('cursor-container');
+        const dot = document.getElementById('my-cursor-dot');
+        const ring = document.getElementById('my-cursor-ring');
+        
+        const elementsOk = container && dot && ring;
+        
+        setStatus('info-elements',
+            `Éléments DOM : container=${!!container}, dot=${!!dot}, ring=${!!ring} → ${elementsOk ? '✅ OK' : '❌ ERREUR'}`,
+            elementsOk ? 'ok' : 'error'
+        );
+        
+        console.log('🔍 DOM elements:', { container, dot, ring });
+        
+        // ================================
+        // 3. VÉRIFICATION JAVASCRIPT
+        // ================================
+        
+        setStatus('info-js', 'JavaScript : ✅ Fonctionne', 'ok');
+        
+        // ================================
+        // 4. VARIABLES DE POSITION
+        // ================================
+        
+        let mouseX = 100;
+        let mouseY = 100;
+        let ringX = 100;
+        let ringY = 100;
+        let animationRunning = false;
+        
+        // ================================
+        // 5. ÉCOUTEUR DE SOURIS
+        // ================================
+        
+        document.addEventListener('mousemove', function(e) {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // Afficher position
+            document.getElementById('mouse-position').textContent = 
+                'Mouse: X=' + mouseX + ', Y=' + mouseY;
+        });
+        
+        // ================================
+        // 6. BOUCLE D'ANIMATION
+        // ================================
+        
+        let frameCount = 0;
+        
+        function animate() {
+            frameCount++;
+            animationRunning = true;
+            
+            if (frameCount % 60 === 0) { // Toutes les ~1 seconde
+                setStatus('info-animation', 
+                    `Animation : ✅ Frame ${frameCount}`, 'ok');
+            }
+            
+            // Mettre à jour le point (suit directement)
+            if (dot) {
+                dot.style.left = mouseX + 'px';
+                dot.style.top = mouseY + 'px';
+            }
+            
+            // Mettre à jour l'anneau (avec délai)
+            ringX += (mouseX - ringX) * 0.12;
+            ringY += (mouseY - ringY) * 0.12;
+            
+            if (ring) {
+                ring.style.left = ringX + 'px';
+                ring.style.top = ringY + 'px';
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // ================================
+        // 7. DÉMARRER
+        // ================================
+        
+        if (elementsOk) {
+            // Forcer une position initiale visible
+            dot.style.left = '200px';
+            dot.style.top = '200px';
+            ring.style.left = '200px';
+            ring.style.top = '200px';
+            
+            // Vérifier la visibilité
+            const dotStyle = window.getComputedStyle(dot);
+            const ringStyle = window.getComputedStyle(ring);
+            
+            console.log('🔍 Dot computed style:', {
+                display: dotStyle.display,
+                visibility: dotStyle.visibility,
+                opacity: dotStyle.opacity,
+                zIndex: dotStyle.zIndex,
+                position: dotStyle.position,
+                width: dotStyle.width,
+                height: dotStyle.height,
+                backgroundColor: dotStyle.backgroundColor
+            });
+            
+            setStatus('info-visibility',
+                `Visibilité dot : display=${dotStyle.display}, visibility=${dotStyle.visibility}, opacity=${dotStyle.opacity}, zIndex=${dotStyle.zIndex}`,
+                dotStyle.display !== 'none' && dotStyle.visibility !== 'hidden' ? 'ok' : 'error'
+            );
+            
+            // Démarrer l'animation
+            animate();
+            
+            console.log('✅ Animation démarrée');
+        } else {
+            setStatus('info-animation', 'Animation : ❌ Non démarrée (éléments manquants)', 'error');
+            console.error('❌ Impossible de démarrer - éléments manquants');
+        }
+        
+        // ================================
+        // 8. TEST APRÈS 1 SECONDE
+        // ================================
+        
+        setTimeout(function() {
+            if (animationRunning) {
+                console.log('✅ Animation tourne correctement');
+                
+                // Vérifier position actuelle
+                if (dot) {
+                    console.log('📍 Position actuelle du dot:', {
+                        left: dot.style.left,
+                        top: dot.style.top
+                    });
+                }
+            } else {
+                console.error('❌ Animation ne tourne pas');
+            }
+        }, 1000);
+        
+    </script>
+</body>
+</html>

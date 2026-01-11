@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://votre-site.netlify.app/sitemap.xml
+
+# Bloque les fichiers non nécessaires
+Disallow: /css/
+Disallow: /js/
